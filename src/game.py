@@ -2,46 +2,87 @@ from .grid import Grid
 from .player import Player
 from . import pickups
 
-
-
-player = Player(2, 1)
 score = 0
 inventory = []
 
-g = Grid()
-g.set_player(player)
+# 1. Skapa grid
+g = Grid(width=20, height=15)
+
+# 2. Skapa väggard
 g.make_walls()
+
+# 3. Räkna ut mitten
+start_x = g.width // 2
+start_y = g.height // 2
+
+# 4. Skapa spelaren
+player = Player(start_x, start_y)
+
+# 5. Placera spelaren
+g.set_player(player)
+
+# 6. Lägg ut pickups
 pickups.randomize(g)
 
+# 7. Skriv ut kartan
+print("--------------------------------------")
+print(f"You have {score} points.")
+print(g)
 
-# TODO: flytta denna till en annan fil
-def print_status(game_grid):
-    """Visa spelvärlden och antal poäng."""
+# 8. SPEL-LOOPEN (här lägger du koden)
+while True:
+    cmd = input("Move (WASD, Q to quit): ").lower()
+
+    if cmd == "q":
+        break
+    if cmd == "i":
+        print("Inventory:", [item.value for item in inventory])
+        continue
+
+    dx = dy = 0
+
+    if cmd == "w":
+        dy = -1
+    elif cmd == "s":
+        dy = 1
+    elif cmd == "a":
+        dx = -1
+    elif cmd == "d":
+        dx = 1
+    else:
+        print("Unknown command.")
+        continue
+
+    new_x = player.pos_x + dx
+    new_y = player.pos_y + dy
+
+    # Väggkollision
+    if g.get(new_x, new_y) == "#":
+        print("You hit a wall!")
+        continue
+
+    # Pickup?
+    cell = g.get(new_x, new_y)
+    if hasattr(cell, "value"):
+        score += cell.value
+        inventory.append(cell)
+        print(f"You picked up an item worth {cell.value} points!")
+        g.clear(new_x, new_y)
+
+    old_x = player.pos_x
+    old_y = player.pos_y
+
+    # Flytta spelaren
+    player.move(dx, dy)
+    g.move_player_marker(old_x, old_y, player.pos_x, player.pos_y)
+
+    # The floor is lava – varje steg kostar 1 poäng
+    score -= 1
+    print("🔥 The floor is lava! You lost 1 point.")
+
+    # Rita om kartan
+    # 7. Första utskriften av kartan
     print("--------------------------------------")
     print(f"You have {score} points.")
-    print(game_grid)
-
-
-command = "a"
-# Loopa tills användaren trycker Q eller X.
-while not command.casefold() in ["q", "x"]:
-    print_status(g)
-
-    command = input("Use WASD to move, Q/X to quit. ")
-    command = command.casefold()[:1]
-
-    if command == "d" and player.can_move(1, 0, g):  # move right
-        # TODO: skapa funktioner, så vi inte behöver upprepa så mycket kod för riktningarna "W,A,S"
-        maybe_item = g.get(player.pos_x + 1, player.pos_y)
-        player.move(1, 0)
-
-        if isinstance(maybe_item, pickups.Item):
-            # we found something
-            score += maybe_item.value
-            print(f"You found a {maybe_item.name}, +{maybe_item.value} points.")
-            #g.set(player.pos_x, player.pos_y, g.empty)
-            g.clear(player.pos_x, player.pos_y)
-
-
-# Hit kommer vi när while-loopen slutar
-print("Thank you for playing!")
+    print("Inventory:", [item.value for item in inventory])
+    print(g)

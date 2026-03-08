@@ -1,25 +1,16 @@
+import random
 
 class Item:
-    """Representerar saker man kan plocka upp."""
-    def __init__(self, name, value=10, symbol="?"):
-        self.name = name
+    def __init__(self, value):
         self.value = value
-        self.symbol = symbol
 
     def __str__(self):
-        return self.symbol
-
-
-pickups = [Item("carrot"), Item("apple"), Item("strawberry"), Item("cherry"), Item("watermelon"), Item("radish"), Item("cucumber"), Item("meatball")]
-
+        return "F"
 
 def randomize(grid):
-    for item in pickups:
-        while True:
-            # slumpa en position tills vi hittar en som är ledig
-            x = grid.get_random_x()
-            y = grid.get_random_y()
-            if grid.is_empty(x, y):
-                grid.set(x, y, item)
-                break  # avbryt while-loopen, fortsätt med nästa varv i for-loopen
-
+    for _ in range(10):
+        x = grid.get_random_x()
+        y = grid.get_random_y()
+        if grid.is_empty(x, y):
+            item = Item(20) # Alla frukter är värda 20 poäng
+            grid.set(x, y, item)

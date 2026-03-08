@@ -1,70 +1,101 @@
+print("Grid loaded from:", __file__)
+
 import random
 
 class Grid:
-    """Representerar spelplanen. Du kan ändra standardstorleken och tecknen för olika rutor. """
-    width = 36
-    height = 12
-    empty = "."  # Tecken för en tom ruta
-    wall = "■"   # Tecken för en ogenomtränglig vägg
+    def __init__(self, width=20, height=15):
+        self.width = width
+        self.height = height
+        self.empty = "."
+        self.player = None
 
-    def __init__(self):
-        """Skapa ett objekt av klassen Grid"""
-        # Spelplanen lagras i en lista av listor. Vi använder "list comprehension" för att sätta tecknet för "empty" på varje plats på spelplanen.
-        self.data = [[self.empty for y in range(self.width)] for z in range(
-            self.height)]
+        # Skapa tom spelplan
+        self.data = [
+            [self.empty for _ in range(self.width)]
+            for _ in range(self.height)
+        ]
 
+    # -----------------------------
+    # Väggar runt hela kartan
+    # -----------------------------
+    def make_walls(self):
+        for x in range(self.width):
+            self.data[0][x] = "#"
+            self.data[self.height - 1][x] = "#"
+        for y in range(self.height):
+            self.data[y][0] = "#"
+            self.data[y][self.width - 1] = "#"
+            # -----------------------------
+            # Inre väggar (sammanhängande, med öppningar)
+            # -----------------------------
 
+            # Horisontell vägg 1 (rad 4)
+            for x in range(2, self.width - 2):
+                if x != 10:
+                    self.data[4][x] = "#"
+
+            # Horisontell vägg 2 (rad 8)
+            for x in range(3, self.width - 3):
+                if x != 7:
+                    self.data[8][x] = "#"
+
+            # Vertikal vägg 1 (kolumn 6)
+            for y in range(2, self.height - 2):
+                if y != 6:
+                    self.data[y][6] = "#"
+
+            # Vertikal vägg 2 (kolumn 14)
+            for y in range(3, self.height - 3):
+                if y != 10:
+                    self.data[y][14] = "#"
+
+    # -----------------------------
+    # Placera spelaren
+    # -----------------------------
+    def set_player(self, player):
+        self.player = player
+        self.data[player.pos_y][player.pos_x] = "P"
+
+    # -----------------------------
+    # Flytta spelaren grafiskt
+    # -----------------------------
+    def move_player_marker(self, old_x, old_y, new_x, new_y):
+        self.data[old_y][old_x] = self.empty
+        self.data[new_y][new_x] = "P"
+
+    # -----------------------------
+    # Hjälpmetoder
+    # -----------------------------
     def get(self, x, y):
-        """Hämta det som finns på en viss position"""
         return self.data[y][x]
 
     def set(self, x, y, value):
-        """Ändra vad som finns på en viss position"""
         self.data[y][x] = value
 
-    def set_player(self, player):
-        self.player = player
-
     def clear(self, x, y):
-        """Ta bort item från position"""
-        self.set(x, y, self.empty)
-
-    def __str__(self):
-        """Gör så att vi kan skriva ut spelplanen med print(grid)"""
-        xs = ""
-        for y in range(len(self.data)):
-            row = self.data[y]
-            for x in range(len(row)):
-                if x == self.player.pos_x and y == self.player.pos_y:
-                    xs += "@"
-                else:
-                    xs += str(row[x])
-            xs += "\n"
-        return xs
-
-
-    def make_walls(self):
-        """Skapa väggar runt hela spelplanen"""
-        for i in range(self.height):
-            self.set(0, i, self.wall)
-            self.set(self.width - 1, i, self.wall)
-
-        for j in range(1, self.width - 1):
-            self.set(j, 0, self.wall)
-            self.set(j, self.height - 1, self.wall)
-
-
-    # Används i filen pickups.py
-    def get_random_x(self):
-        """Slumpa en x-position på spelplanen"""
-        return random.randint(0, self.width-1)
-
-    def get_random_y(self):
-        """Slumpa en y-position på spelplanen"""
-        return random.randint(0, self.height-1)
-
+        self.data[y][x] = self.empty
 
     def is_empty(self, x, y):
-        """Returnerar True om det inte finns något på aktuell ruta"""
-        return self.get(x, y) == self.empty
+        return self.data[y][x] == self.empty
 
+    def get_random_x(self):
+        return random.randint(1, self.width - 2)
+
+    def get_random_y(self):
+        return random.randint(1, self.height - 2)
+
+    # -----------------------------
+    # Snygg utskrift av spelplanen
+    # -----------------------------
+    def __str__(self):
+        lines = []
+
+        # Kolumnnummer
+        lines.append("   " + " ".join(str(i % 10) for i in range(self.width)))
+
+        # Rader med radnummer
+        for y, row in enumerate(self.data):
+            line = f"{y:2} " + " ".join(str(cell) for cell in row)
+            lines.append(line)
+
+        return "\n".join(lines)
